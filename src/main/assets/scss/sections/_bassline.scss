@@ -1,0 +1,254 @@
+// Micronta-inspired Bakelite visual language, derived from the user's photo.
+// This file skins the upstream panel as well as the new Bassline controls.
+$bakelite: #2f3024;
+$bakelite-border: #6e705e;
+$bakelite-black: #171911;
+$meter-paper: #dfddca;
+$ivory: #e0e1d3;
+$muted: #a7ae9e;
+$fern: #9aaf99;
+$rust: #be6457;
+
+#preamp-wrapper,
+html[dark] #preamp-wrapper,
+#preamp-wrapper[dark] {
+    background: $bakelite !important;
+    color: $ivory !important;
+    border-radius: 16px;
+    border: 2px solid #161810;
+    box-shadow: inset 2px 2px 0 #666856, inset -2px -2px 0 #15160e, 0 6px 22px rgba(0, 0, 0, 0.33333333);
+    overflow: hidden;
+}
+
+#preamp-panel {
+    padding: 4px 16px 12px !important;
+    color: $ivory;
+    background: linear-gradient(130deg, #404134 0%, #2f3024 19%, #27291f 83%, #353629 100%);
+    font-family: "Arial Narrow", Arial, Helvetica, sans-serif;
+    letter-spacing: .01em;
+
+    h5, h4, p, label, .range-field p, a:not(.btn) { color: $ivory; }
+    a:not(.btn) { color: #bfd3be; }
+    h5 { font-size: 1.28rem !important; font-weight: 700; }
+
+    > header {
+        gap: 8px;
+        padding: 8px 0 12px;
+        border-bottom: 2px solid #15170f;
+        > img { width: 32px; height: 32px; filter: grayscale(1) brightness(.93); }
+        > h5 { font-weight: 800; font-size: 1.25rem !important; letter-spacing: .09em; margin: auto; }
+        > i { color: $ivory; }
+    }
+}
+
+#preamp-body {
+    border: 0;
+    padding: 5px 0;
+    > section { padding: 9px 0; }
+    > section + section { border-top: 1px solid #696b57; }
+    section.switch > h5 { color: $ivory !important; }
+}
+
+// Reinterpret the original ON/OFF controls as small mechanical levers.
+#preamp-panel .switch label {
+    font-size: 11px;
+    color: $muted;
+    .lever,
+    input[type=checkbox]:checked + .lever {
+        width: 40px !important;
+        height: 19px !important;
+        background: #11120d !important;
+        border: 2px solid #11120d;
+        border-radius: 3px;
+        box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.60000000), 0 1px 0 #858579;
+        margin: 0 7px;
+    }
+    .lever:before,
+    input[type=checkbox]:checked + .lever:before { display: none !important; }
+    .lever:after,
+    input[type=checkbox]:checked + .lever:after {
+        top: 0 !important;
+        left: 1px !important;
+        width: 17px !important;
+        height: 15px !important;
+        border-radius: 2px !important;
+        background: linear-gradient(135deg,#a2a294,#444638) !important;
+        box-shadow: 1px 1px 2px rgba(0, 0, 0, 0.60000000), inset 1px 1px 1px #e1dfcb !important;
+    }
+    input[type=checkbox]:checked + .lever:after {
+        left: 18px !important;
+        background: linear-gradient(135deg,#c5d0be,#5c6c59) !important;
+    }
+    .lever.vertical,
+    input[type=checkbox]:checked + .lever.vertical {
+        width: 19px !important;
+        height: 39px !important;
+    }
+    .lever.vertical:after,
+    input[type=checkbox]:checked + .lever.vertical:after {
+        left: 0 !important;
+        top: 1px !important;
+        width: 15px !important;
+        height: 17px !important;
+    }
+    input[type=checkbox]:checked + .lever.vertical:after { top: 18px !important; }
+}
+
+#xover {
+    > ul:first-of-type { margin: 5px 0; }
+    > ul:first-of-type > li { padding: 4px 0; gap: 3px; }
+    > ul:first-of-type > li > * { padding: 3px 0; }
+    > ul:first-of-type > li h5 { text-transform: uppercase; letter-spacing: .1em; }
+    .xover-volumes {
+        border-color: #646753;
+        padding-bottom: 2px;
+        &.open > section > ul { padding: 10px 8px; }
+        .noUi-target { background: #171910; border-color: #11140d; }
+        .noUi-vertical .noUi-handle,
+        .noUi-handle { background: #b2baa7 !important; border: 1px solid #d3d4c6; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.73333333); }
+    }
+}
+
+#preamp-panel input[type=range]:not(#bassline-drive) {
+    accent-color: $fern;
+    border-color: transparent;
+    &::-webkit-slider-thumb { background: $fern !important; }
+    &::-moz-range-thumb { background: $fern !important; }
+    & + .thumb { background: $fern !important; }
+}
+
+#delay, #dubsiren {
+    > section:first-of-type { margin-bottom: 4px; }
+    > section:last-of-type { padding-bottom: 5px; }
+    p { color: $muted !important; }
+}
+
+#preamp-menu, #preamp-settings, #preamp-changelog {
+    background: $bakelite;
+    color: $ivory;
+    a { color: $ivory; }
+}
+
+#bassline {
+    --ivory: #{$ivory};
+    --fern: #{$fern};
+    --rust: #{$rust};
+    font-family: Arial, Helvetica, sans-serif;
+    color: $ivory;
+    margin: 8px 0;
+    border-top: 2px solid #15170d !important;
+    border-bottom: 2px solid #15170d !important;
+    padding: 13px 0 10px !important;
+    * { box-sizing: border-box; }
+
+    .bassline-heading { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 10px; }
+    .bassline-heading > div { display: flex; flex-direction: column; gap: 3px; }
+    .bassline-name { display: block; font-size: 21px; line-height: 1; font-weight: 900; letter-spacing: .12em; }
+    .bassline-heading small, .bassline-revision { font-size: 9px; letter-spacing: .09em; color: $muted; }
+    .bassline-revision { text-align: right; white-space: nowrap; }
+
+    .bassline-meter {
+        width: 100%;
+        background: $meter-paper;
+        border: 7px solid $bakelite-black;
+        border-radius: 12px;
+        box-shadow: inset 0 3px 5px rgba(0, 0, 0, 0.40000000), 0 1px 1px #777a67;
+        overflow: hidden;
+    }
+    .bassline-meter svg { width: 100%; height: auto; display: block; }
+    #bassline-mix-needle, #bassline-wet-needle { transition: x2 70ms linear, y2 70ms linear; }
+    .bassline-legend {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        align-items: center;
+        justify-content: center;
+        padding: 7px 2px 11px;
+        font-size: 9px;
+        letter-spacing: .11em;
+    }
+    .bassline-legend-clean:before, .bassline-legend-wet:before {
+        display: inline-block;
+        content: "";
+        vertical-align: middle;
+        width: 18px;
+        height: 3px;
+        margin-right: 5px;
+        background: $ivory;
+    }
+    .bassline-legend-wet:before { background: $rust; }
+    .bassline-dsp-state { margin-left: auto; color: #bdcdb9; font-size: 8px; white-space: nowrap; }
+
+    .bassline-top-controls {
+        padding: 12px 5px 11px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        justify-content: space-around;
+        border-top: 1px solid #777967;
+        border-bottom: 1px solid #575a48;
+    }
+    .bassline-switch-unit { display: flex; flex-direction: column; align-items: center; min-width: 78px; gap: 7px; }
+    .bassline-control-caption { color: $ivory; font-size: 9px; font-weight: 700; letter-spacing: .07em; }
+    .bassline-lever { display: block; position: relative; width: 70px; height: 36px; cursor: pointer; }
+    .bassline-lever input { opacity: 0; position: absolute; width: 100%; height: 100%; margin: 0; inset: 0; cursor: pointer; z-index: 2; }
+    .bassline-lever-track { display: block; width: 70px; height: 36px; padding: 4px; border: 2px solid #10110c; border-radius: 4px; background: #15160f; box-shadow: inset 0 3px 5px rgba(0, 0, 0, 0.73333333), 0 1px 0 #777a67; }
+    .bassline-lever-handle {
+        display: block;
+        width: 26px;
+        height: 24px;
+        border-radius: 3px;
+        background: linear-gradient(145deg,#aba99c,#47483b 80%);
+        box-shadow: 1px 2px 3px rgba(0, 0, 0, 0.66666667), inset 1px 1px 1px #d9dbcb;
+        transition: transform .12s ease;
+    }
+    .bassline-lever-handle:after { content:""; display:block; position: relative; top: 9px; left: 6px; width: 14px; height: 4px; border-top: 1px solid #cfd4c4; border-bottom: 1px solid #262820; }
+    .bassline-lever input:checked + .bassline-lever-track .bassline-lever-handle { transform: translateX(31px); background: linear-gradient(145deg,#c0c9b8,#5c6e5b 80%); }
+    .bassline-lever input:focus-visible + .bassline-lever-track { outline: 2px solid $ivory; outline-offset: 2px; }
+    .bassline-switch-labels { display:flex; justify-content:space-between; width:70px; font-size:9px; color:$muted; }
+
+    .bassline-controls { display: flex; flex-wrap: wrap; align-items: stretch; margin-top: 8px; }
+    .bassline-control-group { flex: 1 1 165px; min-width: 0; padding: 8px 7px 13px; border-right: 1px solid #616452; }
+    .bassline-control-group:last-child { border-right: none; }
+    .bassline-group-label { display: block; min-height: 28px; text-align: center; font-size: 9px; color: $fern; letter-spacing: .09em; font-weight: 700; }
+    .bassline-control-row { display:flex; justify-content:space-evenly; align-items:flex-end; gap: 8px; }
+
+    .bassline-fader, .bassline-drive { flex:1 1 0; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; gap:7px; min-width:0; }
+    .bassline-fader label, .bassline-drive .bassline-control-caption { color:$ivory; font-size:9px; letter-spacing:.04em; text-align:center; min-height:22px; display:flex; align-items:flex-end; }
+    .bassline-fader input[type=range] {
+        writing-mode: vertical-lr;
+        direction: rtl;
+        -webkit-appearance: slider-vertical;
+        appearance: slider-vertical;
+        width: 32px;
+        height: 112px;
+        margin: 2px auto;
+        border: none;
+        background: transparent;
+        cursor: ns-resize;
+    }
+    .bassline-fader output, .bassline-drive output { color: $fern; font: 10px ui-monospace,monospace; white-space:nowrap; }
+
+    .bassline-drive-shell { width: 69px; height: 69px; position:relative; display:flex; align-items:center; justify-content:center; }
+    .bassline-rotary-face { position:absolute; width:63px; height:63px; border-radius:50%; background:repeating-linear-gradient(90deg,transparent 0 3px,#777668 3px 4px,transparent 4px 6px),radial-gradient(circle at 30% 25%,#858679,#222319 70%); border:4px solid #1a1b14; box-shadow:inset 2px 2px 3px rgba(193, 192, 161, 0.36078431),2px 3px 4px rgba(0, 0, 0, 0.73333333); pointer-events:none; }
+    .bassline-rotary-indicator { position:absolute; left:calc(50% - 2px); top:5px; height:14px; width:4px; border-radius:2px; background:$ivory; box-shadow:0 1px 2px #000; }
+    input#bassline-drive[type=range] { opacity:0; position:absolute; inset:0; width:100%; height:100%; margin:0; cursor:ew-resize; z-index:1; }
+    .bassline-drive-shell:focus-within .bassline-rotary-face { outline:2px solid $ivory; outline-offset:2px; }
+
+    .bassline-footer { display:flex; flex-wrap:wrap; justify-content:space-between; gap:7px; border-top:1px solid #696b58; padding-top:10px; font-size:9px; color:#9fa898; letter-spacing:.075em; }
+}
+
+@media (max-width: 520px) {
+    #preamp-panel { padding: 4px 8px 10px !important; }
+    #bassline {
+        .bassline-revision { font-size: 7px; }
+        .bassline-controls { flex-direction: column; }
+        .bassline-control-group { border-right: 0; border-bottom:1px solid #646751; padding: 10px 6px; flex:auto; }
+        .bassline-control-row { justify-content:space-around; }
+        .bassline-fader input[type=range] { height: 91px; }
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #bassline * { transition: none !important; }
+}

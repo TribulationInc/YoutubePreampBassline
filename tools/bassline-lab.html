@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Bassline DSP Lab — YoutubePreamp fork</title>
+<style>
+:root{font-family:Arial,Helvetica,sans-serif;background:#dfddca;color:#20221a}
+*{box-sizing:border-box}
+body{margin:0;padding:20px;min-height:100vh}
+.lab{max-width:880px;margin:0 auto}
+.bakelite{color:#e0e1d3;background:linear-gradient(125deg,#454638,#2f3024 25%,#24261d 85%);border:4px solid #13150e;border-radius:19px;padding:22px;box-shadow:inset 2px 2px 0 #7b7b69,0 10px 35px #0005}
+.heading{display:flex;align-items:baseline;justify-content:space-between;gap:12px}.heading strong{font-size:24px;letter-spacing:.16em}.heading small{font-size:11px;color:#b6c2af;letter-spacing:.1em}
+.meter{background:#dfddca;border:8px solid #151710;border-radius:13px;overflow:hidden;margin-top:13px;box-shadow:inset 0 3px 4px #0007}.meter svg{display:block;width:100%;height:auto}
+.legend{display:flex;gap:18px;align-items:center;justify-content:center;font-size:10px;letter-spacing:.09em;padding:11px;flex-wrap:wrap}.legend i{display:inline-block;width:19px;height:3px;vertical-align:middle;margin-right:6px;background:#e0e1d3}.legend .wet i{background:#be6457}#status{margin-left:auto;color:#99b49f}
+.top{display:flex;justify-content:space-around;gap:20px;padding:15px 0;border-top:1px solid #696b58;border-bottom:1px solid #696b58}
+.switch{display:grid;justify-items:center;gap:7px;font-size:10px;font-weight:bold;letter-spacing:.06em}.switch button{width:74px;height:39px;background:#11120d;border:2px solid #090b06;border-radius:5px;box-shadow:inset 0 3px 5px #000b;display:flex;align-items:center;padding:5px;cursor:pointer}.switch button.on{justify-content:flex-end}.switch button .throw{display:block;width:30px;height:27px;border-radius:4px;background:linear-gradient(135deg,#b9b9a7,#48493a);box-shadow:inset 1px 1px 0 #d0d1c0,1px 2px 2px #000}.switch button.on .throw{background:linear-gradient(135deg,#c4d2bd,#586d58)}.swlabels{width:74px;display:flex;justify-content:space-between;color:#adb6a5;font-size:10px}
+.groups{display:grid;grid-template-columns:1fr 1fr 1.5fr;gap:0}.group{padding:18px 10px;border-right:1px solid #626450}.group:last-child{border-right:0}.group-title{text-align:center;display:block;min-height:30px;color:#97b09a;font-size:10px;letter-spacing:.1em;font-weight:bold}.group-controls{display:flex;gap:12px;justify-content:space-around;align-items:flex-end}
+.fader{min-width:0;display:grid;justify-items:center;gap:8px;flex:1}.fader label,.knob label{font-size:10px;white-space:nowrap;text-align:center}.fader input{appearance:slider-vertical;writing-mode:vertical-lr;direction:rtl;height:136px;width:32px;accent-color:#9aaf99;cursor:ns-resize}.fader output,.knob output{font:12px ui-monospace,monospace;color:#a3bba5}.knob{position:relative;display:grid;justify-items:center;align-content:end;gap:12px}.knob-face{width:70px;height:70px;border:5px solid #191a14;border-radius:50%;background:radial-gradient(circle at 30% 30%,#929387,#34362b 70%);box-shadow:2px 3px 3px #0009;position:relative}.knob-face:after{content:"";position:absolute;height:16px;width:4px;top:6px;left:calc(50% - 2px);border-radius:2px;background:#e0e1d3}.knob input{position:absolute;z-index:2;left:0;right:0;top:22px;width:80px;height:80px;opacity:0;cursor:ew-resize}.knob:focus-within .knob-face{outline:2px solid #dfddca;outline-offset:2px}
+.footer{font-size:10px;letter-spacing:.07em;color:#b0b6a7;border-top:1px solid #636652;padding-top:13px;display:flex;justify-content:space-between;gap:6px}
+.controls{max-width:880px;margin:18px auto;display:flex;gap:15px;align-items:center;flex-wrap:wrap}.controls button{background:#2f3024;color:#e0e1d3;border:0;border-radius:5px;padding:12px 18px;font-weight:bold;cursor:pointer}.controls button:hover{background:#4b5342}.controls p{flex:1;min-width:240px;font-size:13px;line-height:1.5}.muted{font-size:12px;color:#515a4c}
+@media(max-width:700px){body{padding:8px}.bakelite{padding:11px}.groups{grid-template-columns:1fr}.group{border-right:0;border-bottom:1px solid #626450}.fader input{height:100px}.heading{flex-direction:column}.top{gap:7px}.switch{font-size:9px}}
+</style>
+</head>
+<body><div class="lab">
+<div class="bakelite">
+<div class="heading"><strong>BASSLINE</strong><small>YOUTUBE PREAMP / MICRONTA HARDWARE STUDY</small></div>
+<div class="meter"><svg id="meter" viewBox="0 0 600 246" aria-label="Two-needle bass VU meter">
+<rect width="600" height="246" fill="#dfddca"/><path d="M 128 92 Q 300 -15 472 92" fill="none" stroke="#91a994" stroke-width="14"/><path d="M 445 70 Q 460 81 473 95" fill="none" stroke="#c78e78" stroke-width="14"/>
+<text x="300" y="26" text-anchor="middle" font-size="19" font-weight="bold" letter-spacing="5" fill="#829987">BASSLINE VU</text><g id="ticks"></g><text x="300" y="185" text-anchor="middle" font-size="12" letter-spacing="2" fill="#5a5d4d">BIG VIBES</text>
+<line id="mix-needle" x1="300" y1="220" x2="170" y2="136" stroke="#404637" stroke-width="4.6"/><line id="wet-needle" x1="300" y1="220" x2="170" y2="136" stroke="#b94d45" stroke-width="2.8"/><circle cx="300" cy="220" r="10" fill="#36372d" stroke="#8b8a75" stroke-width="3"/>
+</svg></div>
+<div class="legend"><span><i></i>BASS MIX</span><span class="wet"><i></i>HARMONICS</span><span id="status">DSP IDLE</span></div>
+<div class="top">
+<div class="switch"><span>HARMONICS</span><button id="enabled" aria-label="Harmonics" aria-pressed="false"><span class="throw"></span></button><div class="swlabels"><span>OFF</span><span>ON</span></div></div>
+<div class="switch"><span>CLIPPING</span><button id="mode" aria-label="Clipping mode" aria-pressed="false"><span class="throw"></span></button><div class="swlabels"><span>MOS</span><span>GE</span></div></div>
+<div class="switch"><span>OPTICAL COMP</span><button id="comp" class="on" aria-label="Optical compressor" aria-pressed="true"><span class="throw"></span></button><div class="swlabels"><span>OFF</span><span>ON</span></div></div>
+</div>
+<div class="groups"><section class="group"><span class="group-title">INPUT / COLOUR</span><div class="group-controls">
+<div class="fader"><label>SUB INPUT</label><input type="range" id="subInput" min="0" max="200" value="100"/><output>100%</output></div>
+<div class="knob"><label>DRIVE</label><div id="knob-face" class="knob-face"></div><input type="range" id="drive" min="0" max="100" value="35" aria-label="Drive knob"/><output>35</output></div>
+<div class="fader"><label>CLEAN</label><input type="range" id="clean" min="0" max="150" value="100"/><output>100%</output></div>
+</div></section>
+<section class="group"><span class="group-title">BESSEL FILTER / 24 dB/oct</span><div class="group-controls">
+<div class="fader"><label>HIGH PASS</label><input type="range" id="hp" min="95" max="200" value="95"/><output>95 Hz</output></div>
+<div class="fader"><label>LOW PASS</label><input type="range" id="lp" min="150" max="400" value="180"/><output>180 Hz</output></div>
+</div></section>
+<section class="group"><span class="group-title">LDR / OP-AMP COMPRESSOR</span><div class="group-controls">
+<div class="fader"><label>ATTACK</label><input type="range" id="attack" min="0" max="100" value="35"/><output>35</output></div>
+<div class="fader"><label>SUSTAIN</label><input type="range" id="sustain" min="0" max="100" value="55"/><output>55</output></div>
+<div class="fader"><label>COMPRESS</label><input type="range" id="compression" min="0" max="100" value="35"/><output>35</output></div>
+<div class="fader"><label>DIST LEVEL</label><input type="range" id="wet" min="0" max="100" value="45"/><output>45%</output></div>
+</div></section></div>
+<div class="footer"><span>CLEAN SUB + PROCESSED HARMONICS</span><span>BAKELITE SERIES / WORKBENCH</span></div>
+</div>
+<div class="controls"><button id="start">START 50 Hz TEST</button><button id="stop" disabled>STOP</button><p>Real-time DSP smoke test using an original 50 Hz oscillator. Start at a low listening volume. The red needle displays the distorted branch; both needles use measured audio samples.</p></div>
+<p class="muted">Source-lab only — no YouTube audio is accessed. Original project: <a href="https://gitlab.com/kklorenzotesta/youtubepreamp">Lorenzo Testa / YoutubePreamp</a>. MIT license.</p>
+</div>
+<script>
+(()=>{
+const $=id=>document.getElementById(id);
+const pos=(a,r)=>({x:300+Math.sin(a*Math.PI/180)*r,y:220-Math.cos(a*Math.PI/180)*r});
+const ticks=$('ticks'); for(let i=0;i<=10;i++){let a=-58+i*11.6,p=pos(a,170),q=pos(a,i%2?181:193);ticks.insertAdjacentHTML('beforeend',`<line x1="${p.x}" y1="${p.y}" x2="${q.x}" y2="${q.y}" stroke="${i>7?'#b45d50':'#769886'}" stroke-width="2"/>`);if(i%2===0){let t=pos(a,148),l=['-40','-30','-20','-10','-5','0'][i/2];ticks.insertAdjacentHTML('beforeend',`<text x="${t.x}" y="${t.y}" text-anchor="middle" font-family="Georgia,serif" font-size="13" fill="#4d5c4d">${l}</text>`)}}
+let ctx=null,osc=null,node=null,wetGain=null,cleanGain=null,inputGain=null,anMix=null,anWet=null, ready=false,enabled=false,mode='mosfet',compressorEnabled=true;
+const params=()=>({drive:+$('drive').value,mode,hp:+$('hp').value,lp:+$('lp').value,attack:+$('attack').value,sustain:+$('sustain').value,compression:+$('compression').value,compressorEnabled});
+const send=()=>{if(node)node.port.postMessage({type:'configure',params:params()})};
+const switchSetup=(id,handler)=>$(id).addEventListener('click',()=>{const button=$(id);let next=button.getAttribute('aria-pressed')!=='true';button.setAttribute('aria-pressed',next);button.classList.toggle('on',next);handler(next)});
+switchSetup('enabled',val=>{enabled=val;if(wetGain)wetGain.gain.setTargetAtTime(enabled&&ready?+$('wet').value/100:0,ctx.currentTime,.012)});
+switchSetup('mode',val=>{mode=val?'germanium':'mosfet';send()});
+switchSetup('comp',val=>{compressorEnabled=val;send()});
+for(const el of document.querySelectorAll('input[type=range]'))el.addEventListener('input',()=>{el.parentElement.querySelector('output').textContent=el.value+(['subInput','clean','wet'].includes(el.id)?'%':['hp','lp'].includes(el.id)?' Hz':'');if(el.id==='drive')$('knob-face').style.transform=`rotate(${-130+el.value*2.6}deg)`;if(inputGain&&el.id==='subInput')inputGain.gain.setTargetAtTime(el.value/100,ctx.currentTime,.012);if(cleanGain&&el.id==='clean')cleanGain.gain.setTargetAtTime(el.value/100,ctx.currentTime,.012);if(wetGain&&el.id==='wet')wetGain.gain.setTargetAtTime(enabled&&ready?el.value/100:0,ctx.currentTime,.012);send()});
+$('knob-face').style.transform='rotate(-39deg)';
+const samples1=new Float32Array(1024),samples2=new Float32Array(1024);let levelMix=0,levelWet=0;
+function scale(analyser,arr){if(!analyser)return 0;analyser.getFloatTimeDomainData(arr);let sum=0;for(const x of arr)sum+=x*x;return Math.max(0,Math.min(1,(20*Math.log10(Math.max(.00001,Math.sqrt(sum/arr.length)))+48)/51))}
+function draw(){for(const [an,arr,key] of [[anMix,samples1,'mix'],[anWet,samples2,'wet']]){let target=scale(an,arr),old=key==='mix'?levelMix:levelWet;let level=old+(target-old)*(target>old?.2:.08);if(key==='mix')levelMix=level;else levelWet=level;let p=pos(-58+116*level,154);$(''+key+'-needle').setAttribute('x2',p.x);$(''+key+'-needle').setAttribute('y2',p.y)}requestAnimationFrame(draw)}requestAnimationFrame(draw);
+$('start').addEventListener('click',async()=>{if(ctx)return;try{$('status').textContent='DSP LOADING';ctx=new AudioContext();await ctx.resume();
+const sum=ctx.createGain(),output=ctx.createGain();output.gain.value=.16;sum.connect(anMix=ctx.createAnalyser());anMix.fftSize=1024;anMix.connect(output);output.connect(ctx.destination);
+osc=ctx.createOscillator();osc.frequency.value=50;osc.type='sine';const input=ctx.createGain();osc.connect(input);
+cleanGain=ctx.createGain();inputGain=ctx.createGain();wetGain=ctx.createGain();cleanGain.gain.value=+$('clean').value/100;inputGain.gain.value=+$('subInput').value/100;wetGain.gain.value=0;input.connect(cleanGain);cleanGain.connect(sum);input.connect(inputGain);wetGain.connect(anWet=ctx.createAnalyser());anWet.fftSize=1024;anWet.connect(sum);
+await ctx.audioWorklet.addModule('../src/main/resources/bassline-processor.js');node=new AudioWorkletNode(ctx,'youtube-bassline-v1',{outputChannelCount:[2]});inputGain.connect(node);node.connect(wetGain);ready=true;send();wetGain.gain.setTargetAtTime(enabled?+$('wet').value/100:0,ctx.currentTime,.012);
+osc.start();$('status').textContent='';$('start').disabled=true;$('stop').disabled=false;
+}catch(e){$('status').textContent='DSP ERROR: '+e.message;console.error(e);if(ctx){await ctx.close();ctx=null}}});
+$('stop').addEventListener('click',async()=>{if(!ctx)return;osc.stop();await ctx.close();ctx=null;osc=null;node=null;ready=false;anMix=null;anWet=null;$('status').textContent='DSP STOPPED';$('start').disabled=false;$('stop').disabled=true});
+})();
+</script>
+</body></html>
